@@ -8,7 +8,54 @@
 - Maven
 - Java Servlet API 4.0.1
 - Gson 2.8.9
+- Spring Framework 5.3.23 (spring-context, spring-web)
 - Apache Tomcat (для запуска)
+
+## Dependency Injection со Spring (Java Config)
+
+В ветке `feature/di-java` ручное создание зависимостей в `MainServlet.init()` заменено
+на Spring DI с использованием Java-конфигурации (класс `ApplicationConfig` с `@Bean`-методами):
+
+```java
+@Configuration
+public class ApplicationConfig {
+
+    @Bean
+    public PostRepository postRepository() {
+        return new PostRepository();
+    }
+
+    @Bean
+    public PostService postService(PostRepository repository) {
+        return new PostService(repository);
+    }
+
+    @Bean
+    public PostController postController(PostService service) {
+        return new PostController(service);
+    }
+}
+```
+
+```java
+@Override
+public void init() {
+    final var context = new AnnotationConfigApplicationContext(ApplicationConfig.class);
+    controller = context.getBean(PostController.class);
+}
+```
+
+### Как это работает
+
+- Классы `PostRepository`, `PostService`, `PostController` не содержат Spring-аннотаций
+  (остаются обычными POJO).
+- `ApplicationConfig` помечен `@Configuration` — Spring создаёт контекст на основе
+  объявленных `@Bean`-методов.
+- Зависимости между бинами передаются через параметры `@Bean`-методов
+  (`PostService` получает `PostRepository`, `PostController` получает `PostService`).
+- `MainServlet` получает готовый бин контроллера из `ApplicationContext`.
+
+Функциональность CRUD при этом не изменилась.
 
 ## Структура проекта
 
@@ -17,6 +64,8 @@ src/
 ├── main/
 │   ├── java/
 │   │   └── ru/netology/servlet/
+│   │       ├── config/
+│   │       │   └── ApplicationConfig.java     # Spring-конфигурация (Java Config, @Bean)
 │   │       ├── controller/
 │   │       │   └── PostController.java       # Контроллер для обработки запросов
 │   │       ├── exception/
