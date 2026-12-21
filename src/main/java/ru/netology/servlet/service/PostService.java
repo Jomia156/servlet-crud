@@ -1,11 +1,13 @@
 package ru.netology.servlet.service;
 
+import org.springframework.stereotype.Service;
 import ru.netology.servlet.exception.NotFoundException;
 import ru.netology.servlet.model.Post;
 import ru.netology.servlet.repository.PostRepository;
 
 import java.util.List;
 
+@Service
 public class PostService {
     private final PostRepository repository;
 

@@ -8,7 +8,33 @@
 - Maven
 - Java Servlet API 4.0.1
 - Gson 2.8.9
+- Spring Framework 5.3.23 (spring-context, spring-web)
 - Apache Tomcat (для запуска)
+
+## Dependency Injection со Spring (Annotation Config)
+
+В ветке `feature/di-annotation` ручное создание зависимостей в `MainServlet.init()` заменено
+на Spring DI с использованием аннотаций:
+
+```java
+@Override
+public void init() {
+    final var context = new AnnotationConfigApplicationContext(ApplicationConfig.class);
+    controller = context.getBean(PostController.class);
+}
+```
+
+### Как это работает
+
+- `ApplicationConfig` помечен `@Configuration` и `@ComponentScan("ru.netology.servlet")` —
+  Spring сканирует пакет и находит все компоненты.
+- `PostRepository` помечен `@Repository` — Spring создаёт бин-синглтон.
+- `PostService` помечен `@Service` — зависимость `PostRepository` внедряется через конструктор
+  (constructor injection).
+- `PostController` помечен `@Component` — зависимость `PostService` также внедряется через конструктор.
+- `MainServlet` получает готовый бин контроллера из `ApplicationContext`.
+
+Функциональность CRUD при этом не изменилась.
 
 ## Структура проекта
 
@@ -17,16 +43,18 @@ src/
 ├── main/
 │   ├── java/
 │   │   └── ru/netology/servlet/
+│   │       ├── config/
+│   │       │   └── ApplicationConfig.java     # Spring-конфигурация (аннотации)
 │   │       ├── controller/
-│   │       │   └── PostController.java       # Контроллер для обработки запросов
+│   │       │   └── PostController.java       # Контроллер для обработки запросов (@Component)
 │   │       ├── exception/
 │   │       │   └── NotFoundException.java    # Исключение для ненайденных ресурсов
 │   │       ├── model/
 │   │       │   └── Post.java                 # Модель поста
 │   │       ├── repository/
-│   │       │   └── PostRepository.java       # Репозиторий с thread-safe реализацией
+│   │       │   └── PostRepository.java       # Репозиторий с thread-safe реализацией (@Repository)
 │   │       ├── service/
-│   │       │   └── PostService.java          # Сервисный слой
+│   │       │   └── PostService.java          # Сервисный слой (@Service)
 │   │       └── MainServlet.java              # Главный сервлет
 │   └── webapp/
 │       └── WEB-INF/

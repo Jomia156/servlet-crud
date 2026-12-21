@@ -1,5 +1,6 @@
 package ru.netology.servlet.repository;
 
+import org.springframework.stereotype.Repository;
 import ru.netology.servlet.exception.NotFoundException;
 import ru.netology.servlet.model.Post;
 
@@ -9,6 +10,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Repository
 public class PostRepository {
     private final ConcurrentHashMap<Long, Post> posts = new ConcurrentHashMap<>();
     private final AtomicLong idCounter = new AtomicLong(0);

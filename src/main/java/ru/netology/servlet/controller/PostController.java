@@ -1,15 +1,16 @@
 package ru.netology.servlet.controller;
 
 import com.google.gson.Gson;
+import org.springframework.stereotype.Component;
 import ru.netology.servlet.exception.NotFoundException;
 import ru.netology.servlet.model.Post;
 import ru.netology.servlet.service.PostService;
 
-import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.Reader;
 
+@Component
 public class PostController {
     public static final String APPLICATION_JSON = "application/json";
     private static final String API_POSTS_PATH = "/api/posts";
